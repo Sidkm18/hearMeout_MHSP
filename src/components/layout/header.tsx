@@ -100,7 +100,7 @@ export function Header() {
             </>
           ) : (
             <Button asChild>
-              <Link href="/">Login</Link>
+              <Link href="/auth">Login</Link>
             </Button>
           )}
         </nav>
