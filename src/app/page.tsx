@@ -1,89 +1,191 @@
-import Link from 'next/link';
+
+'use client';
+
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Logo } from '@/components/logo';
-import { MessageSquareHeart, BookHeart, CalendarClock, ShieldCheck } from 'lucide-react';
+import { useAuth } from '@/hooks/use-auth';
+import type { UserRole } from '@/lib/types';
+import { Loader2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 
-const highlights = [
-  {
-    title: 'AI Companion',
-    description: 'Compassionate, mood-aware conversations for daily check-ins.',
-    icon: MessageSquareHeart,
-  },
-  {
-    title: 'Private Journal',
-    description: 'Reflect privately with prompts and progress over time.',
-    icon: BookHeart,
-  },
-  {
-    title: 'Counsellor Booking',
-    description: 'Find support and book sessions based on availability.',
-    icon: CalendarClock,
-  },
-  {
-    title: 'Safe Community',
-    description: 'Anonymous forums with moderation-first design.',
-    icon: ShieldCheck,
-  },
-];
+export default function LoginPage() {
+  const [role, setRole] = useState<UserRole>('Student');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [name, setName] = useState('');
+  const [academicYear, setAcademicYear] = useState('');
 
-export default function LandingPage() {
+  const { user, signUp, signIn, error, loading } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (user) {
+      router.push(`/${user.role.toLowerCase()}`);
+    }
+  }, [user, router]);
+
+
+  const handleSignUp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await signUp(email, password, role, name, academicYear);
+  };
+
+  const handleSignIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await signIn(email, password);
+  };
+
+  if (user) {
+     return (
+       <div className="flex min-h-screen w-full flex-col items-center justify-center p-4">
+        <Logo />
+        <p className="mt-4 text-muted-foreground">Redirecting...</p>
+      </div>
+    );
+  }
+
   return (
-    <main className="relative min-h-screen overflow-hidden bg-gradient-to-b from-slate-50 via-teal-50 to-white">
-      <div className="pointer-events-none absolute -top-24 -right-16 h-72 w-72 rounded-full bg-teal-200/40 blur-3xl" />
-      <div className="pointer-events-none absolute bottom-0 -left-16 h-72 w-72 rounded-full bg-emerald-200/40 blur-3xl" />
-
-      <section className="container mx-auto px-4 py-10 md:py-16">
-        <div className="flex items-center justify-between">
-          <Logo />
-          <div className="flex items-center gap-2">
-            <Button asChild variant="outline">
-              <Link href="/demo">Live Demo</Link>
-            </Button>
-            <Button asChild>
-              <Link href="/auth">Sign In</Link>
-            </Button>
-          </div>
-        </div>
-
-        <div className="mx-auto mt-14 max-w-3xl text-center md:mt-20">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-teal-700">Mental Wellness Platform</p>
-          <h1 className="mt-4 font-headline text-4xl leading-tight text-slate-900 md:text-6xl">
-            hearMeout helps students feel heard, supported, and connected.
-          </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-base text-slate-700 md:text-lg">
-            Deploy-ready landing experience with optional Firebase-powered authentication and role-based dashboards.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <Button asChild size="lg">
-              <Link href="/demo">Explore Demo</Link>
-            </Button>
-            <Button asChild variant="secondary" size="lg">
-              <Link href="/auth">Open App</Link>
-            </Button>
-          </div>
-        </div>
-
-        <div className="mt-12 grid gap-4 md:mt-16 md:grid-cols-2">
-          {highlights.map((item) => {
-            const Icon = item.icon;
-            return (
-              <Card key={item.title} className="rounded-2xl border-slate-200/80 bg-white/90 shadow-sm backdrop-blur">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-xl">
-                    <Icon className="h-5 w-5 text-teal-700" />
-                    {item.title}
-                  </CardTitle>
-                  <CardDescription className="text-sm text-slate-600">{item.description}</CardDescription>
-                </CardHeader>
-                <CardContent className="pt-0 text-sm text-slate-600">
-                  Designed for real campus workflows and scalable deployment.
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-      </section>
-    </main>
+    <div className="flex min-h-screen w-full flex-col items-center justify-center p-4">
+      <div className="absolute top-8 left-8">
+        <Logo />
+      </div>
+      <Card className="w-full max-w-md rounded-2xl shadow-lg">
+        <CardHeader className="text-center">
+          <CardTitle className="font-headline text-4xl">
+            Welcome to hearMeout
+          </CardTitle>
+          <CardDescription className="pt-2">
+            Your safe space for mental wellness. Please sign in or create an
+            account.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Tabs defaultValue="signin">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="signin">Sign In</TabsTrigger>
+              <TabsTrigger value="signup">Sign Up</TabsTrigger>
+            </TabsList>
+            <TabsContent value="signin" className="space-y-4 pt-4">
+              <form onSubmit={handleSignIn} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="email-signin">Email</Label>
+                  <Input
+                    id="email-signin"
+                    type="email"
+                    placeholder="m@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="password-signin">Password</Label>
+                  <Input
+                    id="password-signin"
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                  />
+                </div>
+                {error && <p className="text-sm text-destructive">{error}</p>}
+                <Button type="submit" disabled={loading} className="w-full">
+                  {loading ? <Loader2 className="animate-spin" /> : 'Sign In'}
+                </Button>
+              </form>
+            </TabsContent>
+            <TabsContent value="signup" className="space-y-4 pt-4">
+              <form onSubmit={handleSignUp} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="name-signup">Full Name</Label>
+                  <Input
+                    id="name-signup"
+                    type="text"
+                    placeholder="John Doe"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="email-signup">Email</Label>
+                  <Input
+                    id="email-signup"
+                    type="email"
+                    placeholder="m@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="password-signup">Password</Label>
+                  <Input
+                    id="password-signup"
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Role</Label>
+                  <Select
+                    onValueChange={(value) => setRole(value as UserRole)}
+                    defaultValue={role}
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Select a role" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Student">Student</SelectItem>
+                      <SelectItem value="Counsellor">Counsellor</SelectItem>
+                      <SelectItem value="Volunteer">Volunteer</SelectItem>
+                      <SelectItem value="Admin">Admin</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                 {role === 'Student' && (
+                  <div className="space-y-2">
+                    <Label htmlFor="academic-year-signup">Academic Year</Label>
+                    <Input
+                      id="academic-year-signup"
+                      type="text"
+                      placeholder="e.g., 2nd Year, Junior"
+                      value={academicYear}
+                      onChange={(e) => setAcademicYear(e.target.value)}
+                    />
+                  </div>
+                )}
+                {error && <p className="text-sm text-destructive">{error}</p>}
+                <Button type="submit" disabled={loading} className="w-full">
+                  {loading ? <Loader2 className="animate-spin" /> : 'Sign Up'}
+                </Button>
+              </form>
+            </TabsContent>
+          </Tabs>
+        </CardContent>
+      </Card>
+    </div>
   );
 }
