@@ -65,7 +65,7 @@ Follow these steps to get a local copy up and running.
 
 1.  **Clone the repository:**
     ```sh
-    git clone https://github.com/sidkm18/hearMeout.git
+    git clone https://github.com/your-username/hearMeout.git
     cd hearMeout
     ```
 
@@ -81,78 +81,20 @@ Follow these steps to get a local copy up and running.
     *   In the Firebase console, go to **Build > Authentication** and enable the **Email/Password** sign-in method.
     *   Go to **Build > Firestore Database**, create a database, and start in **test mode** (you can configure security rules later).
 
-4.  **Set up environment variables (recommended):**
-    *   Copy `.env.example` to `.env.local`.
-    *   Fill in your Firebase values and Gemini key.
-    *   Keep `.env.local` private. It is ignored by git.
-
-    Example:
-    ```
-    NEXT_PUBLIC_FIREBASE_API_KEY=...
-    NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=...
-    NEXT_PUBLIC_FIREBASE_DATABASE_URL=...
-    NEXT_PUBLIC_FIREBASE_PROJECT_ID=...
-    NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=...
-    NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=...
-    NEXT_PUBLIC_FIREBASE_APP_ID=...
-    GEMINI_API_KEY=...
-    ```
+4.  **Set up environment variables:**
+    *   Create a new file named `.env` in the root of your project.
+    *   Update `src/lib/firebase.ts` with your firebaseConfig details.
+    *   Add your Gemini API Key to the `.env` file:
+        ```
+        GEMINI_API_KEY=your_gemini_api_key_here
+        ```
+    *   Your `src/lib/firebase.ts` file should be updated with the configuration object from your Firebase project.
 
 5.  **Run the development server:**
     ```sh
     npm run dev
     ```
     The application should now be running on `http://localhost:9002`.
-
----
-
-## Deployment (Vercel)
-
-1. Push this repository to GitHub.
-2. In Vercel, import the repo.
-3. Framework preset: `Next.js` (auto-detected).
-4. Choose one of these deployment modes:
-
-    Frontend-only demo mode:
-    - Do not add Firebase environment variables.
-    - Deploy as-is.
-    - Use `/` for the landing page and `/demo` for the feature preview.
-
-    Full app mode:
-    - Add environment variables from `.env.example` in Vercel Project Settings > Environment Variables.
-    - Use `/auth` for sign-in and the role-based dashboards.
-
-5. Deploy.
-
-### Exact Vercel Settings
-
-- Project Framework Preset: `Next.js`
-- Root Directory: `.`
-- Install Command: `npm install`
-- Build Command: `npm run build`
-- Output Directory: leave empty
-- Node.js Version: `22.x`
-- Environment Variables for frontend-only demo: none required
-- Production Branch: `main` (or the branch you push)
-
-Recommended toggles:
-- Do not set any Firebase variables if you want the public demo-only deployment.
-- Leave `/` as the landing page and `/demo` as the live demo route.
-- If you later enable Firebase, add the variables from `.env.example` and use `/auth` for the real app entry.
-
-Notes:
-- The public landing page is available at `/` and a non-auth feature preview is available at `/demo`.
-- The full authenticated app is at `/auth` and requires Firebase env variables.
-- If Firebase vars are missing, Firebase is not initialized at all, and the deployment stays in frontend-only demo mode.
-
----
-
-## Security Hygiene
-
-- Do not commit `.env`, `.env.local`, or credential files.
-- Never hardcode API keys in source files.
-- Rotate any key immediately if it was ever committed publicly.
-- Local workspace metadata (`.idx/`, `.modified`) is excluded from version control.
 
 ---
 ## 👨‍💻 Teammates 

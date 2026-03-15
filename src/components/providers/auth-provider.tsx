@@ -3,9 +3,9 @@
 
 import type { User, UserRole } from '@/lib/types';
 import { useRouter, usePathname } from 'next/navigation';
-import React, { createContext, useState, useEffect, ReactNode } from 'react';
-import { onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
-import { auth, db, isFirebaseConfigured } from '@/lib/firebase';
+import React, { createContext, useState, useEffect, ReactNode, useCallback } from 'react';
+import { onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, type User as FirebaseUser } from 'firebase/auth';
+import { auth, db } from '@/lib/firebase';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 import { Logo } from '../logo';
 import { useToast } from '@/hooks/use-toast';
@@ -41,14 +41,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const { toast } = useToast();
-  const publicPaths = ['/', '/auth', '/demo'];
 
   useEffect(() => {
-    if (!isFirebaseConfigured) {
-      setLoading(false);
-      return;
-    }
-
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       setLoading(true);
       if (firebaseUser) {
@@ -81,11 +75,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [router]);
 
   const signIn = async (email: string, pass: string) => {
-    if (!isFirebaseConfigured) {
-      setError('Authentication is disabled because Firebase is not configured. Add environment variables to enable sign in.');
-      return;
-    }
-
     setAuthLoading(true);
     setError(null);
     try {
@@ -120,11 +109,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
   
   const signUp = async (email: string, pass: string, role: UserRole, name: string, academicYear?: string) => {
-    if (!isFirebaseConfigured) {
-      setError('Registration is disabled because Firebase is not configured. Add environment variables to enable sign up.');
-      return;
-    }
-
     setAuthLoading(true);
     setError(null);
     try {
@@ -164,12 +148,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = async () => {
-    if (!isFirebaseConfigured) {
-      setUser(null);
-      router.push('/');
-      return;
-    }
-
     setLoading(true);
     try {
       await signOut(auth);
@@ -183,7 +161,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
   
-  if (loading && !user && !publicPaths.includes(pathname)) {
+  if (loading && !user && pathname !== '/') {
      return (
        <div className="flex min-h-screen w-full flex-col items-center justify-center p-4">
         <Logo />

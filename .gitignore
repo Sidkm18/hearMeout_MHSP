@@ -39,15 +39,6 @@ next-env.d.ts
 
 .genkit/*
 .env*
-.env
-.env.local
-.env.development.local
-.env.production.local
-.env.test.local
-
-# local editor/workspace metadata
-.idx/
-.modified
 
 # firebase
 firebase-debug.log
