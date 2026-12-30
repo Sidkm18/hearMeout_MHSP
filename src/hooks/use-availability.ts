@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { db } from '@/lib/firebase';
+import { getDb } from '@/lib/firebase';
 import {
   collection,
   query,
@@ -34,7 +34,7 @@ export function useAvailability(counsellorId: string, selectedDate: Date | undef
       const dayOfWeek = format(selectedDate, 'EEEE'); // e.g., "Monday"
       
       // 1. Get counsellor's general availability for that day of the week
-      const availDocRef = doc(db, 'availabilities', counsellorId);
+      const availDocRef = doc(getDb(), 'availabilities', counsellorId);
       const availDoc = await getDoc(availDocRef);
       const allAvailabilities: Availability = availDoc.exists() ? (availDoc.data() as Availability) : {};
       const counsellorDaySlots = allAvailabilities[dayOfWeek] || [];
@@ -48,7 +48,7 @@ export function useAvailability(counsellorId: string, selectedDate: Date | undef
       // 2. Get appointments already booked for that specific date and counsellor
       const dateString = selectedDate.toISOString().split('T')[0];
       const appointmentsQuery = query(
-        collection(db, 'appointments'),
+        collection(getDb(), 'appointments'),
         where('counsellorId', '==', counsellorId),
         where('date', '==', dateString)
       );
@@ -117,7 +117,7 @@ export const useCounsellorAvailability = (counsellorId: string) => {
             return;
         };
 
-        const availDocRef = doc(db, 'availabilities', counsellorId);
+        const availDocRef = doc(getDb(), 'availabilities', counsellorId);
         const unsubscribe = onSnapshot(availDocRef, (doc) => {
             if (doc.exists()) {
                 setAvailability(doc.data() as Availability);
@@ -135,7 +135,7 @@ export const useCounsellorAvailability = (counsellorId: string) => {
 
     const saveAvailability = async (newAvailability: Availability) => {
         if (!counsellorId) return;
-        const availDocRef = doc(db, 'availabilities', counsellorId);
+        const availDocRef = doc(getDb(), 'availabilities', counsellorId);
         await setDoc(availDocRef, newAvailability);
         setAvailability(newAvailability); // Optimistically update state
     };

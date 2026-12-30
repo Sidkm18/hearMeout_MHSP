@@ -5,7 +5,7 @@ import type { User, UserRole } from '@/lib/types';
 import { useRouter, usePathname } from 'next/navigation';
 import React, { createContext, useState, useEffect, ReactNode, useCallback } from 'react';
 import { onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, type User as FirebaseUser } from 'firebase/auth';
-import { auth, db } from '@/lib/firebase';
+import { auth, getDb } from '@/lib/firebase';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
 import { Logo } from '../logo';
 import { useToast } from '@/hooks/use-toast';
@@ -43,10 +43,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+    if (!auth) return;
+    const sessionAuth = auth;
+    const unsubscribe = onAuthStateChanged(sessionAuth, async (firebaseUser) => {
       setLoading(true);
       if (firebaseUser) {
-        const userDoc = await getDoc(doc(db, 'users', firebaseUser.uid));
+        const userDoc = await getDoc(doc(getDb(), 'users', firebaseUser.uid));
         if (userDoc.exists()) {
           const userData = userDoc.data();
           const userWithUid: User = { 
@@ -61,7 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setUser(userWithUid);
         } else {
           // If user exists in Auth but not Firestore, log them out.
-          await signOut(auth);
+          await signOut(sessionAuth);
           setUser(null);
           router.push('/');
         }
@@ -75,12 +77,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [router]);
 
   const signIn = async (email: string, pass: string) => {
+    if (!auth) return;
     setAuthLoading(true);
     setError(null);
     try {
       const userCredential = await signInWithEmailAndPassword(auth, email, pass);
       const firebaseUser = userCredential.user;
-      const userDoc = await getDoc(doc(db, 'users', firebaseUser.uid));
+      const userDoc = await getDoc(doc(getDb(), 'users', firebaseUser.uid));
       if (userDoc.exists()) {
         const userData = userDoc.data();
          if ((userData.role === 'Counsellor' || userData.role === 'Volunteer') && userData.status !== 'Approved') {
@@ -109,6 +112,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
   
   const signUp = async (email: string, pass: string, role: UserRole, name: string, academicYear?: string) => {
+    if (!auth) return;
     setAuthLoading(true);
     setError(null);
     try {
@@ -124,7 +128,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         ...(role === 'Student' && { academicYear }),
       };
 
-      await setDoc(doc(db, 'users', firebaseUser.uid), newUser);
+      await setDoc(doc(getDb(), 'users', firebaseUser.uid), newUser);
       const userWithUid: User = { ...newUser, uid: firebaseUser.uid };
       
       if (userWithUid.status === 'Pending') {
@@ -148,6 +152,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = async () => {
+    if (!auth) return;
     setLoading(true);
     try {
       await signOut(auth);
@@ -161,7 +166,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
   
-  if (loading && !user && pathname !== '/') {
+  const publicPage = pathname === '/' || pathname === '/demo';
+  if (!auth && !publicPage) {
+    return (
+      <main className="grid min-h-screen place-content-center gap-5 bg-[#faf8f1] p-6 text-[#153f38]">
+        <Logo />
+        <h1 className="font-headline text-4xl font-bold">Explore as a guest</h1>
+        <p>Accounts are disabled on this demo. Try the sample activities without signing in.</p>
+        <a href="/demo" className="w-fit rounded-full bg-[#15594f] px-5 py-3 text-white">Open student demo</a>
+      </main>
+    );
+  }
+
+  if (loading && !user && !publicPage) {
      return (
        <div className="flex min-h-screen w-full flex-col items-center justify-center p-4">
         <Logo />

@@ -12,7 +12,7 @@ export const Logo = ({ className }: { className?: string }) => {
         <BrainCircuit className="w-6 h-6 text-primary" />
       </div>
       <span className="font-headline text-2xl font-bold text-foreground group-hover:text-primary transition-colors">
-        hearMeout
+        hearMeOut
       </span>
     </Link>
   );

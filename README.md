@@ -1,106 +1,44 @@
-# hearMeout - Your Mental Wellness Companion
+# hearMeOut
 
-<p align="center">
-  <strong>A safe and supportive space for students to prioritize their mental well-being.</strong>
-</p>
+A student wellbeing app built with Next.js and TypeScript. The public demo lets you try a mood check-in, a short conversation, a journal entry and a counselling calendar without an account.
 
----
+**[Try the student demo](https://hear-meout-mhsp.vercel.app/demo)** · [Project home](https://hear-meout-mhsp.vercel.app/) · [Demo source](src/app/demo/page.tsx)
 
-## ✨ About The Project
+![Student demo with mood choices and sample messages](docs/student-demo.jpg)
 
-**hearMeout** is a comprehensive web application designed to provide students with accessible and confidential mental health resources. From an AI-powered companion for daily check-ins to a secure journaling platform and counsellor booking system, hearMeout aims to destigmatize mental health and make support readily available.
+## Try a day on campus
 
-This application is built with a modern, robust, and scalable tech stack, making it a great starting point for further development and customization.
+1. Choose **Tired** and open the journal. The prompt changes with your selection.
+2. Save a fictional note, switch to **Booking** and pick a time. Cancel it or switch slots.
+3. Open a **Community** thread, then select **Reset demo** to clear your session.
 
----
+The demo keeps choices in memory. Messages are scripted, bookings never reach a counsellor and refreshing clears your note. Use fictional information. This project does not provide clinical care.
 
-## 🚀 Core Features
+## Run locally
 
-The application features a multi-role system to cater to the needs of different user groups.
+Use Node.js 22 or newer and npm in the repository root.
 
-### For Students:
-*   **AI Companion**: Engage in supportive conversations with an AI chatbot that tailors its responses to your mood.
-*   **Private Journal**: A secure space to write journal entries, track your mood over time, and get AI-generated prompts for self-reflection.
-*   **Counsellor Booking**: View counsellor profiles, check their availability, and book one-on-one sessions.
-*   **Self-Assessments**: Take confidential medical questionnaires (like PHQ-9 for depression and GAD-7 for anxiety) to gain insight into your mental state.
-*   **Anonymous Forums**: Connect with peers and volunteers in a safe, anonymous space to share experiences and find support.
-*   **Resource Library**: Access a curated collection of articles, videos, and books to support your mental wellness journey.
-*   **Emergency Support**: Quick access to crisis hotlines and calming exercises.
+```sh
+npm ci
+npm run dev
+```
 
-### For Counsellors:
-*   **Dashboard**: Manage your schedule, view upcoming appointments, and set your weekly availability.
-*   **Student Insights**: With student consent, view their self-assessment results to better prepare for sessions.
-*   **Resource Management**: Contribute to the self-help resource library.
-*   **Forum Moderation**: Engage with and moderate the community forums.
+Open [localhost:9002/demo](http://localhost:9002/demo). Run `npm run typecheck` and `npm run build` to check the production app.
 
-### For Admins:
-*   **User Approval System**: Review and approve/reject registrations for counsellors and volunteers.
-*   **Platform-Wide Management**: Manage all resources in the library and oversee all appointments.
-*   **Feedback Review**: View and act on feedback submitted by students about counsellors.
+## Account features
 
----
+The demo works without credentials. The separate role dashboards use Firebase Auth and Firestore. Configure the following client settings in an ignored `.env.local` file to enable sign-in.
 
-## 🛠️ Tech Stack
+```dotenv
+NEXT_PUBLIC_FIREBASE_API_KEY=
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=
+NEXT_PUBLIC_FIREBASE_APP_ID=
+```
 
-*   **Framework**: [Next.js](https://nextjs.org/) (with App Router)
-*   **Language**: [TypeScript](https://www.typescriptlang.org/)
-*   **Styling**: [Tailwind CSS](https://tailwindcss.com/)
-*   **UI Components**: [ShadCN UI](https://ui.shadcn.com/)
-*   **Database & Auth**: [Firebase (Firestore & Authentication)](https://firebase.google.com/)
-*   **Generative AI**: [Google's Genkit](https://firebase.google.com/docs/genkit) with the Gemini models.
+Use a dedicated development project with email/password authentication and appropriate access rules. Genkit flows in [src/ai](src/ai) require separate server-side model credentials. Keep secrets out of client variables.
 
----
-
-## 🏁 Getting Started
-
-Follow these steps to get a local copy up and running.
-
-### Prerequisites
-
-*   **Node.js**: Version 18.x or higher.
-*   **Firebase Account**: You will need a Google account to create a Firebase project.
-*   **Google AI API Key**: To use the Genkit features, you'll need a Gemini API key from [Google AI Studio](https://aistudio.google.com/app/apikey).
-
-### Installation Steps
-
-1.  **Clone the repository:**
-    ```sh
-    git clone https://github.com/your-username/hearMeout.git
-    cd hearMeout
-    ```
-
-2.  **Install NPM packages:**
-    ```sh
-    npm install
-    ```
-
-3.  **Set up your Firebase project:**
-    *   Go to the [Firebase Console](https://console.firebase.google.com/) and create a new project.
-    *   In your project, create a new **Web App**.
-    *   Copy the `firebaseConfig` object. You will need this for your environment variables.
-    *   In the Firebase console, go to **Build > Authentication** and enable the **Email/Password** sign-in method.
-    *   Go to **Build > Firestore Database**, create a database, and start in **test mode** (you can configure security rules later).
-
-4.  **Set up environment variables:**
-    *   Create a new file named `.env` in the root of your project.
-    *   Update `src/lib/firebase.ts` with your firebaseConfig details.
-    *   Add your Gemini API Key to the `.env` file:
-        ```
-        GEMINI_API_KEY=your_gemini_api_key_here
-        ```
-    *   Your `src/lib/firebase.ts` file should be updated with the configuration object from your Firebase project.
-
-5.  **Run the development server:**
-    ```sh
-    npm run dev
-    ```
-    The application should now be running on `http://localhost:9002`.
-
----
-## 👨‍💻 Teammates 
-
-Thanks to all these amazing people who made **hearMeout** possible! 💙  
-
+## Team
 <p align="center">
   <a href="https://github.com/sudoDreamer"><img src="https://github.com/sudoDreamer.png?size=100" width="100" style="border-radius:50%;" alt="Shounak Dutta"/></a>
   <a href="https://github.com/AryannnG"><img src="https://github.com/AryannnG.png?size=100" width="100" style="border-radius:50%;" alt="Aryan Gaikwad"/></a>

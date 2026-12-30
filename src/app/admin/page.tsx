@@ -23,7 +23,7 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Check, X, User as UserIcon, PlusCircle, Edit, Trash2, Loader2, Calendar, Star } from 'lucide-react';
-import { db } from '@/lib/firebase';
+import { getDb } from '@/lib/firebase';
 import { collection, onSnapshot, doc, updateDoc, addDoc, deleteDoc, Timestamp, query } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import type { User as AppUser } from '@/lib/types';
@@ -124,7 +124,7 @@ export default function AdminDashboard() {
      if (!user || user.role !== 'Admin') return;
 
      setIsLoading(true);
-     const usersUnsubscribe = onSnapshot(query(collection(db, 'users')), (snapshot) => {
+     const usersUnsubscribe = onSnapshot(query(collection(getDb(), 'users')), (snapshot) => {
          const userList: UserApproval[] = [];
          snapshot.forEach(doc => {
             const data = doc.data();
@@ -138,7 +138,7 @@ export default function AdminDashboard() {
          setIsLoading(false);
      });
 
-    const resourceUnsubscribe = onSnapshot(query(collection(db, 'resources')), (snapshot) => {
+    const resourceUnsubscribe = onSnapshot(query(collection(getDb(), 'resources')), (snapshot) => {
         const fetchedResources: Resource[] = [];
         snapshot.forEach((doc) => {
             fetchedResources.push({ id: doc.id, ...(doc.data() as Omit<Resource, 'id'>) });
@@ -149,7 +149,7 @@ export default function AdminDashboard() {
         toast({ title: "Error", description: "Could not fetch resources.", variant: "destructive" });
     });
     
-     const apptUnsubscribe = onSnapshot(query(collection(db, 'appointments')), (snapshot) => {
+     const apptUnsubscribe = onSnapshot(query(collection(getDb(), 'appointments')), (snapshot) => {
         const fetchedAppointments: Appointment[] = [];
         snapshot.forEach((doc) => {
             fetchedAppointments.push({ id: doc.id, ...(doc.data() as Omit<Appointment, 'id'>) });
@@ -160,7 +160,7 @@ export default function AdminDashboard() {
         toast({ title: "Error", description: "Could not fetch appointments.", variant: "destructive" });
     });
 
-     const feedbackUnsubscribe = onSnapshot(query(collection(db, 'feedback')), (snapshot) => {
+     const feedbackUnsubscribe = onSnapshot(query(collection(getDb(), 'feedback')), (snapshot) => {
         const fetchedFeedback: Feedback[] = [];
         snapshot.forEach((doc) => {
             fetchedFeedback.push({ id: doc.id, ...(doc.data() as Omit<Feedback, 'id'>) });
@@ -181,7 +181,7 @@ export default function AdminDashboard() {
 
   const handleApproval = async (userId: string, status: 'Approved' | 'Rejected') => {
       try {
-          const userDoc = doc(db, 'users', userId);
+          const userDoc = doc(getDb(), 'users', userId);
           await updateDoc(userDoc, { status });
           toast({ title: "Success", description: `User has been ${status.toLowerCase()}.`})
       } catch (error) {
@@ -212,11 +212,11 @@ export default function AdminDashboard() {
       };
 
       if (editingResourceId) {
-        const resourceDoc = doc(db, 'resources', editingResourceId);
+        const resourceDoc = doc(getDb(), 'resources', editingResourceId);
         await updateDoc(resourceDoc, resourceData);
          toast({ title: 'Success', description: 'Resource updated successfully.' });
       } else {
-        await addDoc(collection(db, 'resources'), { 
+        await addDoc(collection(getDb(), 'resources'), {
             ...resourceData,
             createdAt: Timestamp.now()
          });
@@ -234,7 +234,7 @@ export default function AdminDashboard() {
   const handleDeleteResource = async (resourceId: string) => {
     if(!window.confirm("Are you sure you want to delete this resource?")) return;
     try {
-        await deleteDoc(doc(db, 'resources', resourceId));
+        await deleteDoc(doc(getDb(), 'resources', resourceId));
         toast({ title: 'Success', description: 'Resource deleted.'});
     } catch (error) {
         console.error("Error deleting resource: ", error);

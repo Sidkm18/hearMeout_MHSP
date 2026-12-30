@@ -13,7 +13,7 @@ import { Progress } from '@/components/ui/progress';
 import { Loader2, ArrowLeft, CheckCircle, Info } from 'lucide-react';
 import { medicalTests, Test, Question, Result } from '@/lib/medical-tests';
 import { useToast } from '@/hooks/use-toast';
-import { db } from '@/lib/firebase';
+import { getDb } from '@/lib/firebase';
 import { collection, addDoc, serverTimestamp, query, where, orderBy, limit, getDocs } from 'firebase/firestore';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { differenceInDays } from 'date-fns';
@@ -43,7 +43,7 @@ export default function MedicalTestsPage() {
       const dates: Record<string, Date | null> = {};
       for (const testId of Object.keys(medicalTests)) {
         const q = query(
-          collection(db, 'testResults'),
+          collection(getDb(), 'testResults'),
           where('userId', '==', user.uid),
           where('testName', '==', medicalTests[testId as TestId].name),
           orderBy('date', 'desc'),
@@ -108,11 +108,11 @@ export default function MedicalTestsPage() {
     if (!selectedTest || !user) return;
 
     setIsSubmitting(true);
-    const totalScore = answers.reduce((sum, val) => sum + (val || 0), 0);
+    const totalScore = answers.reduce<number>((sum, val) => sum + (val || 0), 0);
     const result = selectedTest.calculateResult(totalScore);
 
     try {
-      await addDoc(collection(db, 'testResults'), {
+      await addDoc(collection(getDb(), 'testResults'), {
         userId: user.uid,
         testName: selectedTest.name,
         score: totalScore,
@@ -165,7 +165,7 @@ export default function MedicalTestsPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            {!selectedTestId ? (
+            {!selectedTest ? (
               <div className="space-y-4">
                 {Object.keys(medicalTests).map(key => {
                   const testId = key as TestId;
@@ -190,7 +190,7 @@ export default function MedicalTestsPage() {
                 <div className="text-center space-y-6 flex flex-col items-center">
                     <CheckCircle className="w-16 h-16 text-green-500" />
                     <h2 className="text-2xl font-semibold">Test Completed</h2>
-                    <p className="text-muted-foreground">Your score is <span className="font-bold text-primary">{answers.reduce((sum, val) => sum + (val || 0), 0)}</span>.</p>
+                    <p className="text-muted-foreground">Your score is <span className="font-bold text-primary">{answers.reduce<number>((sum, val) => sum + (val || 0), 0)}</span>.</p>
                      <Alert>
                         <Info className="h-4 w-4" />
                         <AlertTitle>{finalResult.interpretation}</AlertTitle>

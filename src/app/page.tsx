@@ -1,89 +1,52 @@
+import { accountsEnabled } from '@/lib/firebase';
 import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { ArrowUpRight, BookOpen, CalendarDays, MessagesSquare } from 'lucide-react';
 import { Logo } from '@/components/logo';
-import { MessageSquareHeart, BookHeart, CalendarClock, ShieldCheck } from 'lucide-react';
+import { Landscape } from '@/components/landscape';
 
-const highlights = [
-  {
-    title: 'AI Companion',
-    description: 'Compassionate, mood-aware conversations for daily check-ins.',
-    icon: MessageSquareHeart,
-  },
-  {
-    title: 'Private Journal',
-    description: 'Reflect privately with prompts and progress over time.',
-    icon: BookHeart,
-  },
-  {
-    title: 'Counsellor Booking',
-    description: 'Find support and book sessions based on availability.',
-    icon: CalendarClock,
-  },
-  {
-    title: 'Safe Community',
-    description: 'Anonymous forums with moderation-first design.',
-    icon: ShieldCheck,
-  },
+const activities = [
+  { title: 'Check in', tab: 'check-in', text: 'Pick a mood and try a short conversation about campus life.', icon: MessagesSquare },
+  { title: 'Write a note', tab: 'journal', text: 'Use a reflection prompt to capture one moment from the day.', icon: BookOpen },
+  { title: 'Plan a session', tab: 'booking', text: 'Compare sample times and see how a counselling booking works.', icon: CalendarDays },
 ];
 
 export default function LandingPage() {
   return (
-    <main className="relative min-h-screen overflow-hidden bg-gradient-to-b from-slate-50 via-teal-50 to-white">
-      <div className="pointer-events-none absolute -top-24 -right-16 h-72 w-72 rounded-full bg-teal-200/40 blur-3xl" />
-      <div className="pointer-events-none absolute bottom-0 -left-16 h-72 w-72 rounded-full bg-emerald-200/40 blur-3xl" />
-
-      <section className="container mx-auto px-4 py-10 md:py-16">
-        <div className="flex items-center justify-between">
+    <div className="min-h-screen bg-[#faf8f1] text-[#153f38]">
+      <div className="mx-auto max-w-7xl px-5 sm:px-10">
+        <header className="flex items-center justify-between border-b border-[#153f38]/15 py-5">
           <Logo />
-          <div className="flex items-center gap-2">
-            <Button asChild variant="outline">
-              <Link href="/demo">Live Demo</Link>
-            </Button>
-            <Button asChild>
-              <Link href="/auth">Sign In</Link>
-            </Button>
+          <Link href={accountsEnabled ? '/auth' : '/demo'} className="rounded-full border border-[#153f38]/40 px-5 py-2 text-sm hover:bg-white">{accountsEnabled ? 'Sign in' : 'Open demo'}</Link>
+        </header>
+        <main>
+          <div className="grid items-center gap-9 py-12 md:grid-cols-2 lg:gap-16 lg:py-20">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[.19em] text-teal-800">Student wellbeing</p>
+              <h1 className="my-5 font-headline text-[clamp(3.6rem,6.8vw,6.3rem)] font-bold leading-[.96] tracking-[-.045em]">
+                A moment<br />between classes.
+              </h1>
+              <p className="max-w-md text-lg leading-relaxed text-[#48625d]">
+                Notice how you feel, write about your day, or make time to talk with a counsellor.
+              </p>
+              <Link href="/demo" className="mt-7 inline-flex items-center gap-4 rounded-full bg-[#15594f] px-6 py-3.5 font-medium text-white hover:bg-[#103f38]">
+                Try the student demo <ArrowUpRight size={19} aria-hidden />
+              </Link>
+              <p className="mt-3 text-sm text-[#48625d]">Sample activities · No sign-in required</p>
+            </div>
+            <Landscape className="aspect-[1.25] w-full rounded-t-[50%] rounded-b-3xl" />
           </div>
-        </div>
-
-        <div className="mx-auto mt-14 max-w-3xl text-center md:mt-20">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-teal-700">Mental Wellness Platform</p>
-          <h1 className="mt-4 font-headline text-4xl leading-tight text-slate-900 md:text-6xl">
-            hearMeout helps students feel heard, supported, and connected.
-          </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-base text-slate-700 md:text-lg">
-            Deploy-ready landing experience with optional Firebase-powered authentication and role-based dashboards.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <Button asChild size="lg">
-              <Link href="/demo">Explore Demo</Link>
-            </Button>
-            <Button asChild variant="secondary" size="lg">
-              <Link href="/auth">Open App</Link>
-            </Button>
-          </div>
-        </div>
-
-        <div className="mt-12 grid gap-4 md:mt-16 md:grid-cols-2">
-          {highlights.map((item) => {
-            const Icon = item.icon;
-            return (
-              <Card key={item.title} className="rounded-2xl border-slate-200/80 bg-white/90 shadow-sm backdrop-blur">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-xl">
-                    <Icon className="h-5 w-5 text-teal-700" />
-                    {item.title}
-                  </CardTitle>
-                  <CardDescription className="text-sm text-slate-600">{item.description}</CardDescription>
-                </CardHeader>
-                <CardContent className="pt-0 text-sm text-slate-600">
-                  Designed for real campus workflows and scalable deployment.
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-      </section>
-    </main>
+          <nav aria-label="Demo activities" className="grid gap-6 border-t border-[#153f38]/20 py-9 md:grid-cols-3 md:gap-10">
+            {activities.map(({ title, tab, text, icon: Icon }) => (
+              <Link key={tab} href={'/demo#' + tab} className="group">
+                <h2 className="flex items-center gap-3 text-lg font-bold group-hover:underline">
+                  <Icon size={20} aria-hidden />{title}<ArrowUpRight size={16} aria-hidden />
+                </h2>
+                <p className="mt-2 max-w-sm leading-relaxed text-[#48625d]">{text}</p>
+              </Link>
+            ))}
+          </nav>
+        </main>
+      </div>
+    </div>
   );
 }

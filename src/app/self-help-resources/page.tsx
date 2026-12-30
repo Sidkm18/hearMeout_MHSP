@@ -32,7 +32,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Header } from '@/components/layout/header';
-import { db } from '@/lib/firebase';
+import { getDb } from '@/lib/firebase';
 import { collection, onSnapshot, query, where, getDocs } from 'firebase/firestore';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -68,7 +68,7 @@ export default function ResourceLibrary() {
   const [selectedCategory, setSelectedCategory] = useState('all');
 
   useEffect(() => {
-    const q = query(collection(db, 'resources'));
+    const q = query(collection(getDb(), 'resources'));
     const unsubscribe = onSnapshot(
       q,
       (snapshot) => {

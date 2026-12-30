@@ -5,8 +5,8 @@ import { AuthProvider } from '@/components/providers/auth-provider';
 import { EmergencyHelpButton } from '@/components/emergency-help-button';
 
 export const metadata: Metadata = {
-  title: 'hearMeout',
-  description: 'Your safe space for mental wellness.',
+  title: 'hearMeOut | Student wellbeing',
+  description: 'Explore a student check-in, journal and counselling calendar with an interactive sample account.',
 };
 
 export default function RootLayout({

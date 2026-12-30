@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '@/hooks/use-auth';
-import { db } from '@/lib/firebase';
+import { getDb } from '@/lib/firebase';
 import {
   collection,
   query,
@@ -126,7 +126,7 @@ export default function JournalPage() {
     };
 
     const q = query(
-      collection(db, 'journalEntries'),
+      collection(getDb(), 'journalEntries'),
       where('userId', '==', user.uid),
       orderBy('createdAt', 'desc')
     );
@@ -172,7 +172,7 @@ export default function JournalPage() {
       };
 
       if (editingId) {
-        const entryDoc = doc(db, 'journalEntries', editingId);
+        const entryDoc = doc(getDb(), 'journalEntries', editingId);
         await updateDoc(entryDoc, entryData);
         toast({ title: 'Success', description: 'Journal entry updated.' });
       } else {
@@ -181,7 +181,7 @@ export default function JournalPage() {
           userId: user.uid,
           createdAt: serverTimestamp(),
         };
-        const newDocRef = await addDoc(collection(db, 'journalEntries'), newEntryData);
+        const newDocRef = await addDoc(collection(getDb(), 'journalEntries'), newEntryData);
         toast({ title: 'Success', description: 'New journal entry saved.' });
         handleNewEntry(); // This clears the form for a new entry
         // We might want to select the new entry instead
@@ -203,7 +203,7 @@ export default function JournalPage() {
 
     setIsSaving(true);
     try {
-        await deleteDoc(doc(db, 'journalEntries', id));
+        await deleteDoc(doc(getDb(), 'journalEntries', id));
         toast({ title: 'Entry Deleted', description: 'Your journal entry has been removed.' });
         handleNewEntry();
     } catch(error) {

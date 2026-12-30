@@ -63,14 +63,14 @@ export default function AuthPage() {
 
   return (
     <div className="flex min-h-screen w-full flex-col items-center justify-center p-4">
-      <div className="absolute top-8 left-8">
+      <div className="mb-6 flex w-full max-w-md items-center justify-between">
         <Logo />
       </div>
       <Card className="w-full max-w-md rounded-2xl shadow-lg">
         <CardHeader className="text-center">
-          <CardTitle className="font-headline text-4xl">Welcome to hearMeout</CardTitle>
+          <CardTitle className="font-headline text-4xl">Welcome to hearMeOut</CardTitle>
           <CardDescription className="pt-2">
-            Your safe space for mental wellness. Please sign in or create an account.
+            Sign in or create an account. <a className="text-teal-800 underline" href="/demo">Try the demo without an account</a>.
           </CardDescription>
         </CardHeader>
         <CardContent>

@@ -38,7 +38,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { useRouter } from 'next/navigation';
 import { ChatbotModal } from '@/components/chatbot-modal';
 import Image from 'next/image';
-import { db } from '@/lib/firebase';
+import { getDb } from '@/lib/firebase';
 import { collection, addDoc, query, where, onSnapshot, Timestamp, getDocs, serverTimestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import type { User as AppUser } from '@/lib/types';
@@ -116,7 +116,7 @@ export default function StudentDashboard() {
 
   useEffect(() => {
     const fetchCounsellors = async () => {
-      const q = query(collection(db, "users"), where("role", "==", "Counsellor"), where("status", "==", "Approved"));
+      const q = query(collection(getDb(), "users"), where("role", "==", "Counsellor"), where("status", "==", "Approved"));
       const querySnapshot = await getDocs(q);
       const fetchedCounsellors: Counsellor[] = [];
       querySnapshot.forEach((doc) => {
@@ -127,7 +127,7 @@ export default function StudentDashboard() {
 
     fetchCounsellors();
 
-    const resourceQuery = query(collection(db, 'resources'));
+    const resourceQuery = query(collection(getDb(), 'resources'));
     const resourceUnsubscribe = onSnapshot(
       resourceQuery,
       (querySnapshot) => {
@@ -151,7 +151,7 @@ export default function StudentDashboard() {
   useEffect(() => {
     if (!user) return;
 
-    const q = query(collection(db, 'appointments'), where('studentId', '==', user.uid));
+    const q = query(collection(getDb(), 'appointments'), where('studentId', '==', user.uid));
     const unsubscribe = onSnapshot(q, (querySnapshot) => {
       const userAppointments: Appointment[] = [];
       querySnapshot.forEach((doc) => {
@@ -183,7 +183,7 @@ export default function StudentDashboard() {
       setIsBooking(true);
       try {
         const counsellor = counsellors.find(c => c.id === selectedCounsellor);
-        await addDoc(collection(db, 'appointments'), {
+        await addDoc(collection(getDb(), 'appointments'), {
             studentId: user.uid,
             studentName: user.name,
             counsellorId: selectedCounsellor,
@@ -228,7 +228,7 @@ export default function StudentDashboard() {
     setIsSubmittingFeedback(true);
     try {
         const counsellor = counsellors.find(c => c.id === selectedCounsellorForFeedback);
-        await addDoc(collection(db, 'feedback'), {
+        await addDoc(collection(getDb(), 'feedback'), {
             studentId: user.uid,
             studentName: user.name,
             counsellorId: selectedCounsellorForFeedback,

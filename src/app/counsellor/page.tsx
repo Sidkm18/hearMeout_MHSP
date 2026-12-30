@@ -22,7 +22,7 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import { Loader2, PlusCircle, Trash2, Edit, AlertCircle, Clock, X } from 'lucide-react';
-import { db } from '@/lib/firebase';
+import { getDb } from '@/lib/firebase';
 import { collection, query, where, onSnapshot, doc, addDoc, updateDoc, deleteDoc, Timestamp, getDocs, orderBy, limit, getDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -136,7 +136,7 @@ export default function CounsellorDashboard() {
 
     setIsLoading(true);
     const apptQuery = query(
-      collection(db, 'appointments'),
+      collection(getDb(), 'appointments'),
       where('counsellorId', '==', user.uid)
     );
     const apptUnsubscribe = onSnapshot(
@@ -169,7 +169,7 @@ export default function CounsellorDashboard() {
       }
     );
 
-    const resourceQuery = query(collection(db, 'resources'));
+    const resourceQuery = query(collection(getDb(), 'resources'));
     const resourceUnsubscribe = onSnapshot(
       resourceQuery,
       (querySnapshot) => {
@@ -213,11 +213,11 @@ export default function CounsellorDashboard() {
       };
 
       if (editingResourceId) {
-        const resourceDoc = doc(db, 'resources', editingResourceId);
+        const resourceDoc = doc(getDb(), 'resources', editingResourceId);
         await updateDoc(resourceDoc, resourceData);
          toast({ title: 'Success', description: 'Resource updated successfully.' });
       } else {
-        await addDoc(collection(db, 'resources'), { 
+        await addDoc(collection(getDb(), 'resources'), {
             ...resourceData,
             createdAt: Timestamp.now()
          });
@@ -235,7 +235,7 @@ export default function CounsellorDashboard() {
   const handleDeleteResource = async (resourceId: string) => {
     if(!window.confirm("Are you sure you want to delete this resource?")) return;
     try {
-        await deleteDoc(doc(db, 'resources', resourceId));
+        await deleteDoc(doc(getDb(), 'resources', resourceId));
         toast({ title: 'Success', description: 'Resource deleted.'});
     } catch (error) {
         console.error("Error deleting resource: ", error);
@@ -246,7 +246,7 @@ export default function CounsellorDashboard() {
   const showMedicalInfo = async (appointment: Appointment) => {
     if(appointment.shareMedicalInfo) {
         const testResultsQuery = query(
-            collection(db, 'testResults'),
+            collection(getDb(), 'testResults'),
             where('userId', '==', appointment.studentId),
             orderBy('date', 'desc'),
             limit(1)
@@ -274,7 +274,7 @@ export default function CounsellorDashboard() {
   
   const showPersonalInfo = async (appointment: Appointment) => {
      try {
-        const userDocRef = doc(db, 'users', appointment.studentId);
+        const userDocRef = doc(getDb(), 'users', appointment.studentId);
         const userDoc = await getDoc(userDocRef);
 
         if (userDoc.exists()) {

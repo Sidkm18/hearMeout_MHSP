@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { db } from '@/lib/firebase';
+import { getDb } from '@/lib/firebase';
 import { collection, query, where, orderBy, limit, onSnapshot, doc, updateDoc } from 'firebase/firestore';
 import type { JournalEntry } from '@/app/journal/page';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart as RechartsLineChart, Line } from 'recharts';
@@ -42,7 +42,7 @@ export default function StudentProfilePage() {
 
     setIsLoadingAnalytics(true);
     const q = query(
-      collection(db, 'journalEntries'),
+      collection(getDb(), 'journalEntries'),
       where('userId', '==', user.uid),
       orderBy('createdAt', 'desc'),
       limit(30)
@@ -64,7 +64,7 @@ export default function StudentProfilePage() {
       if (!user) return;
       setIsSaving(true);
       try {
-          const userDocRef = doc(db, 'users', user.uid);
+          const userDocRef = doc(getDb(), 'users', user.uid);
           await updateDoc(userDocRef, {
               name: editableName,
               academicYear: editableAcademicYear

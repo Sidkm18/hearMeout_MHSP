@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/use-auth';
-import { db } from '@/lib/firebase';
+import { getDb } from '@/lib/firebase';
 import { collection, addDoc, query, where, orderBy, onSnapshot, serverTimestamp, Timestamp } from 'firebase/firestore';
 import { Header } from '@/components/layout/header';
 import { Button } from '@/components/ui/button';
@@ -50,13 +50,13 @@ export default function ForumsPage() {
     
     if (filter === 'all') {
         q = query(
-          collection(db, 'posts'), 
+          collection(getDb(), 'posts'),
           where('isBlocked', '==', false), 
           orderBy('createdAt', 'desc')
         );
     } else {
         q = query(
-          collection(db, 'posts'), 
+          collection(getDb(), 'posts'),
           where('isBlocked', '==', false), 
           where('type', '==', filter),
           orderBy('createdAt', 'desc')
@@ -95,7 +95,7 @@ export default function ForumsPage() {
 
     setIsPosting(true);
     try {
-      await addDoc(collection(db, 'posts'), {
+      await addDoc(collection(getDb(), 'posts'), {
         title: newPostTitle,
         content: newPostContent,
         type: newPostType,

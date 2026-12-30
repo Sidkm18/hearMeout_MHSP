@@ -13,7 +13,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Play, Loader2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { db } from '@/lib/firebase';
+import { getDb } from '@/lib/firebase';
 import { collection, onSnapshot, query } from 'firebase/firestore';
 import Link from 'next/link';
 
@@ -36,7 +36,7 @@ export default function SelfHelpResourcesPage() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const q = query(collection(db, 'resources'));
+    const q = query(collection(getDb(), 'resources'));
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const fetchedResources: Resource[] = [];
       snapshot.forEach((doc) => {

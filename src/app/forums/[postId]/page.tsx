@@ -4,7 +4,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
-import { db } from '@/lib/firebase';
+import { getDb } from '@/lib/firebase';
 import { doc, getDoc, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp, Timestamp, updateDoc, deleteDoc, where, getDocs } from 'firebase/firestore';
 import type { Post } from '../page'; // Re-using Post interface
 import { Header } from '@/components/layout/header';
@@ -151,7 +151,7 @@ export default function PostPage() {
   useEffect(() => {
     if (!postId) return;
 
-    const postDocRef = doc(db, 'posts', postId);
+    const postDocRef = doc(getDb(), 'posts', postId);
 
     const unsubscribePost = onSnapshot(postDocRef, (docSnap) => {
         if (docSnap.exists()) {
@@ -212,7 +212,7 @@ export default function PostPage() {
     }
     
     try {
-      const postDocRef = doc(db, 'posts', postId);
+      const postDocRef = doc(getDb(), 'posts', postId);
       const repliesCollectionRef = collection(postDocRef, 'replies');
 
       await addDoc(repliesCollectionRef, {
@@ -255,7 +255,7 @@ export default function PostPage() {
   const handleDeletePost = async () => {
     if (!canModerate) return;
     try {
-        await deleteDoc(doc(db, 'posts', postId));
+        await deleteDoc(doc(getDb(), 'posts', postId));
         toast({ title: "Post Deleted", description: "The post has been removed successfully." });
         router.push('/forums');
     } catch(error) {
@@ -267,7 +267,7 @@ export default function PostPage() {
   const handleBlockPost = async () => {
     if (!canModerate) return;
     try {
-        const postDocRef = doc(db, 'posts', postId);
+        const postDocRef = doc(getDb(), 'posts', postId);
         await updateDoc(postDocRef, { isBlocked: true });
         toast({ title: "Post Blocked", description: "The post has been blocked and removed from public view."});
         router.push('/forums');
@@ -280,13 +280,13 @@ export default function PostPage() {
   const handleDeleteReply = async (replyId: string) => {
     if (!canModerate) return;
     try {
-        const postDocRef = doc(db, 'posts', postId);
+        const postDocRef = doc(getDb(), 'posts', postId);
         
         // This is a naive implementation for deleting replies.
         // A better approach would be a cloud function to recursively delete children.
         const repliesToDelete = [replyId];
         const allRepliesSnapshot = await getDocs(query(collection(postDocRef, 'replies')));
-        const allReplies = allRepliesSnapshot.docs.map(d => ({id: d.id, ...d.data()}));
+        const allReplies = allRepliesSnapshot.docs.map(d => ({id: d.id, parentId: d.get('parentId')}));
 
         let i = 0;
         while(i < repliesToDelete.length){
