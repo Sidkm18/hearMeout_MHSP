@@ -2,9 +2,9 @@
 
 A student wellbeing app built with Next.js and TypeScript. The public demo lets you try a mood check-in, a short conversation, a journal entry and a counselling calendar without an account.
 
-**[Try the student demo](https://hear-meout-mhsp.vercel.app/demo)** · [Project home](https://hear-meout-mhsp.vercel.app/) · [Demo source](src/app/demo/page.tsx)
+**[Try the student demo](https://hear-meout-mhsp.vercel.app/demo)** · [Project home](https://hear-meout-mhsp.vercel.app/) · [How the demo works](https://hear-meout-mhsp.vercel.app/about) · [Demo source](src/app/demo/page.tsx)
 
-![Student demo with mood choices and sample messages](docs/student-demo.jpg)
+![Student demo with mood choices and conversation starters](docs/student-demo.jpg)
 
 ## Try a day on campus
 

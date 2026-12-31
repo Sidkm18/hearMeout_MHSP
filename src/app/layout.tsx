@@ -5,7 +5,9 @@ import { AuthProvider } from '@/components/providers/auth-provider';
 import { EmergencyHelpButton } from '@/components/emergency-help-button';
 
 export const metadata: Metadata = {
-  title: 'hearMeOut | Student wellbeing',
+  title: 'hearMeOut — Student check-ins and journaling',
+  icons: { icon: '/hearmeout.svg' },
+  applicationName: 'hearMeOut',
   description: 'Explore a student check-in, journal and counselling calendar with an interactive sample account.',
 };
 

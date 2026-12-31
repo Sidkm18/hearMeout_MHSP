@@ -14,9 +14,12 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-[#faf8f1] text-[#153f38]">
       <div className="mx-auto max-w-7xl px-5 sm:px-10">
-        <header className="flex items-center justify-between border-b border-[#153f38]/15 py-5">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#153f38]/15 py-5">
           <Logo />
-          <Link href={accountsEnabled ? '/auth' : '/demo'} className="rounded-full border border-[#153f38]/40 px-5 py-2 text-sm hover:bg-white">{accountsEnabled ? 'Sign in' : 'Open demo'}</Link>
+          <div className="flex items-center gap-5">
+            <Link href="/about" className="hidden text-sm font-medium hover:underline sm:block">How it works</Link>
+            <Link href={accountsEnabled ? '/auth' : '/demo'} className="rounded-full border border-[#153f38]/40 px-5 py-2 text-sm hover:bg-white">{accountsEnabled ? 'Sign in' : 'Open demo'}</Link>
+          </div>
         </header>
         <main>
           <div className="grid items-center gap-9 py-12 md:grid-cols-2 lg:gap-16 lg:py-20">
@@ -26,12 +29,12 @@ export default function LandingPage() {
                 A moment<br />between classes.
               </h1>
               <p className="max-w-md text-lg leading-relaxed text-[#48625d]">
-                Notice how you feel, write about your day, or make time to talk with a counsellor.
+                Pick a mood, get a journal prompt and explore sample counselling sessions. Try the campus experience without creating an account.
               </p>
               <Link href="/demo" className="mt-7 inline-flex items-center gap-4 rounded-full bg-[#15594f] px-6 py-3.5 font-medium text-white hover:bg-[#103f38]">
                 Try the student demo <ArrowUpRight size={19} aria-hidden />
               </Link>
-              <p className="mt-3 text-sm text-[#48625d]">Sample activities · No sign-in required</p>
+              <p className="mt-3 text-sm text-[#48625d]">Fictional sessions · No messages sent</p>
             </div>
             <Landscape className="aspect-[1.25] w-full rounded-t-[50%] rounded-b-3xl" />
           </div>
@@ -45,6 +48,12 @@ export default function LandingPage() {
               </Link>
             ))}
           </nav>
+          <div className="mb-10 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-[#e7efe6] p-6 sm:p-9">
+            <div><h2 className="font-headline text-3xl font-bold">Curious about the project?</h2>
+              <p className="mt-1 max-w-xl text-[#375a51]">See how one check-in changes your journal and why a refresh clears the demo.</p>
+            </div>
+            <Link href="/about" className="inline-flex items-center gap-2 font-medium underline underline-offset-4">How it works <ArrowUpRight size={16}/></Link>
+          </div>
         </main>
       </div>
     </div>

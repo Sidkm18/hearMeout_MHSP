@@ -166,14 +166,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
   
-  const publicPage = pathname === '/' || pathname === '/demo';
+  const publicPage = pathname === '/' || pathname === '/demo' || pathname === '/about';
+  useEffect(() => {
+    if (publicPage) return;
+    const pages: Record<string, string> = {
+      auth: 'Sign in', journal: 'Journal', forums: 'Campus discussions',
+      student: 'Student dashboard', 'student-profile': 'Student profile',
+      counsellor: 'Counsellor dashboard', 'counsellor-profile': 'Counsellor profile',
+      volunteer: 'Volunteer dashboard', admin: 'Administration',
+      'medical-tests': 'Self-assessments', 'self-help-resources': 'Student resources',
+      meditation: 'Meditation',
+    };
+    const label = pathname === '/admin/profile' ? 'Administrator profile' : pages[pathname.split('/')[1]];
+    document.title = (auth ? label || 'Campus' : 'Guest access') + ' | hearMeOut';
+  }, [pathname, publicPage]);
+
   if (!auth && !publicPage) {
     return (
       <main className="grid min-h-screen place-content-center gap-5 bg-[#faf8f1] p-6 text-[#153f38]">
         <Logo />
         <h1 className="font-headline text-4xl font-bold">Explore as a guest</h1>
-        <p>Accounts are disabled on this demo. Try the sample activities without signing in.</p>
+        <p>This area uses a campus account. You can still explore a check-in, journal, sample booking and discussion without signing in.</p>
         <a href="/demo" className="w-fit rounded-full bg-[#15594f] px-5 py-3 text-white">Open student demo</a>
+        <a href="/about" className="underline">How the demo works</a>
       </main>
     );
   }

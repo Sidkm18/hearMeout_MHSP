@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { BookOpen, CalendarDays, Check, Cloud, Leaf, Sun, RotateCcw } from 'lucide-react';
 import { Logo } from '@/components/logo';
@@ -27,6 +28,17 @@ const discussions = [
   ['Any small wins today?', 'WiseLion42', 'I finally asked a question in my seminar.'],
 ];
 const tabs = ['check-in', 'journal', 'booking', 'community'];
+const guides: Record<string, [string, string, string]> = {
+  'check-in': ['Check-in', 'How was your day?', 'Choose a mood to shape a journal prompt, or try a short, scripted chat.'],
+  journal: ['Journal', 'A note to yourself.', 'Use fictional text. Your note stays in this tab until you reset, leave or reload.'],
+  booking: ['Booking', 'Make time to talk.', 'Compare fictional appointments and try changing your choice. No request is sent.'],
+  community: ['Community', 'Around campus.', 'Read sample conversations about exams, friendships and everyday wins.'],
+};
+const examples: Record<string, string> = {
+  Calm: 'I ate lunch in the courtyard and caught up with a friend.',
+  Tired: 'The slide designs can wait. Tonight I’ll finish the outline.',
+  Focused: 'I want to finish the last two test cases before lab ends.',
+};
 const panel = 'rounded-3xl border border-[#d5dfd7] bg-white p-5 sm:p-8';
 const title = 'font-headline text-3xl font-bold leading-tight';
 const choice = 'rounded-2xl border border-[#bdcfc8] px-4 py-3 text-left hover:bg-[#eef5ef] aria-pressed:border-[#15594f] aria-pressed:bg-[#15594f] aria-pressed:text-white';
@@ -51,6 +63,11 @@ export default function DemoPage() {
     return () => window.removeEventListener('hashchange', openSection);
   }, []);
 
+  const [label, headline, introduction] = guides[tab];
+  useEffect(() => {
+    document.title = label + ' · Student demo | hearMeOut';
+  }, [label]);
+
   function changeSection(section: string) {
     setTab(section);
     window.history.replaceState(null, '', '#' + section);
@@ -72,12 +89,16 @@ export default function DemoPage() {
         </header>
         <main>
           <div className="relative isolate overflow-hidden rounded-3xl bg-[#123f39] p-6 text-white sm:p-10">
-            <Landscape className="absolute inset-y-0 right-0 -z-10 hidden h-full w-[42%] sm:block" />
+            <Landscape className="-mx-6 -mt-6 mb-5 h-24 w-[calc(100%+3rem)] sm:absolute sm:inset-y-0 sm:right-0 sm:-z-10 sm:m-0 sm:h-full sm:w-[42%]" />
             <div className="sm:w-[54%]">
-              <p className="text-xs font-bold uppercase tracking-[.2em] text-[#ffdaac]">Student demo</p>
-              <h1 className="my-2 font-headline text-4xl font-bold leading-tight sm:text-5xl">Time for a pause.</h1>
-              <p className="leading-relaxed text-[#e0efe8]">Use sample details only. Everything here resets on refresh. Messages are scripted and bookings are simulated.</p>
+              <p className="text-xs font-bold uppercase tracking-[.2em] text-[#ffdaac]">Student demo · {label}</p>
+              <h1 className="my-2 font-headline text-4xl font-bold leading-tight sm:text-5xl">{headline}</h1>
+              <p className="leading-relaxed text-[#e0efe8]">{introduction}</p>
             </div>
+          </div>
+          <div className="mt-4 flex flex-wrap justify-between gap-x-5 gap-y-2 px-1 text-sm text-[#425e56]">
+            <span>Use sample details. Refreshing clears the demo.</span>
+            <Link href="/about" target="_blank" rel="noopener" className="font-medium underline underline-offset-4">How it works ↗</Link>
           </div>
           <Tabs value={tab} onValueChange={changeSection}>
             <TabsList aria-label="Student activities" className="my-5 grid h-auto grid-cols-2 rounded-3xl bg-[#e7ede5] text-[#315951] sm:grid-cols-4 sm:rounded-full">
@@ -111,11 +132,13 @@ export default function DemoPage() {
             <TabsContent value="journal" className={panel}>
               <h2 className={title}>{prompt}</h2>
               <label htmlFor="note" className="mb-2 mt-4 block">Practice note · use fictional text</label>
+              {!draft && <button className="mb-3 text-sm underline underline-offset-4" onClick={() => setDraft(examples[mood] || "I enjoyed working with my lab partner today.")}>Use a sample note</button>}
               <textarea id="note" className="mb-3 w-full rounded-2xl border border-[#bdcfc8] p-4" rows={4} maxLength={1000}
                 value={draft} placeholder="I enjoyed working with my lab partner today." onChange={e => setDraft(e.target.value)} />
               <button className={action} disabled={!draft.trim() || draft === note} onClick={() => setNote(draft)}>Save in demo</button>
               <button className="ml-4 underline" onClick={() => { setDraft(''); setNote(''); }}>Clear note</button>
               <p role="status" className="mt-4">{note && (note === draft ? 'Saved until refresh.' : 'Changes pending.')}</p>
+              {note && <button className="mt-4 font-medium underline underline-offset-4" onClick={() => changeSection('booking')}>Explore session times →</button>}
             </TabsContent>
             <TabsContent value="booking" className={panel}>
               <h2 className={title}>Choose a sample session</h2>
